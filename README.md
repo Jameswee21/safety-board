@@ -27,7 +27,8 @@
 **조치현황 자동 연동** — 순회점검 조치현황 표는 [시설 보수 신고 시스템](https://jameswee21.github.io/facility-safety-report/admin.html)의
 신고 내역을 화면을 열 때마다 직접 불러옵니다. 신고 시스템에서 담당자를 지정하거나 조치완료 처리하면
 이 게시판에도 그대로 반영되므로, **따로 옮겨 적을 필요가 없습니다.**
-신고자 연락처는 아예 가져오지 않으며, 접속에 실패하면 `data/inspections.js` 의 예비 자료를 안내 문구와 함께 보여 줍니다.
+신고자 연락처는 아예 가져오지 않고 **담당자 이름은 가운데를 가려(`손○훈`) 표시**하며,
+접속에 실패하면 `data/inspections.js` 의 예비 자료를 안내 문구와 함께 보여 줍니다.
 
 ---
 
@@ -121,7 +122,7 @@ https://계정이름.github.io/safety-board/
 | **경보단계 기준 자체를 바꾸기** | `data/config.js` 의 `levels` 안 `min` / `max` / `desc` 수정 |
 | **점검 지적사항 조치 완료 처리** | 이 게시판이 아니라 [시설 보수 신고 시스템](https://jameswee21.github.io/facility-safety-report/admin.html)에서 처리하면 자동 반영됩니다 |
 | **표에 보여줄 신고 건수 변경** | `data/config.js` → `reportSource` 의 `limit` 숫자 변경 (기본 8건) |
-| **담당자 이름 숨기기** | `data/config.js` → `reportSource` 의 `showAssignee` 를 `false` 로 변경 (이름 대신 '지정됨' 표시) |
+| **담당자 이름 완전히 숨기기** | `data/config.js` → `reportSource` 의 `showAssignee` 를 `false` 로 변경 (기본값 `true` 는 `손○훈` 처럼 가운데를 가려 표시) |
 | **자동 연동 끄기** | `data/config.js` → `reportSource` 의 `enabled` 를 `false` 로 변경 (그러면 `data/inspections.js` 내용이 표시됨) |
 | **재해사례 사진 넣기** | `img/accidents/` 폴더에 사진 업로드 → `data/accidents.js` 의 `photo` 에 `"img/accidents/파일이름.jpg"` 입력 |
 | **기관명·슬로건 변경** | `data/config.js` 의 `orgName` / `slogan` |

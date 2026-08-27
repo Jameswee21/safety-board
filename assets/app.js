@@ -222,6 +222,15 @@
     return (r.assignee && String(r.assignee).trim()) ? "진행중" : "접수";
   }
 
+  /* 담당자 이름 가운데를 ○ 로 가립니다.
+     홍길동 → 홍○동 / 김철 → 김○ / 남궁민수 → 남○○수 */
+  function maskName(name) {
+    var s = String(name || "").trim();
+    if (s.length < 2) return s;
+    if (s.length === 2) return s.charAt(0) + "○";
+    return s.charAt(0) + new Array(s.length - 1).join("○") + s.charAt(s.length - 1);
+  }
+
   function fmtDateTime(s) {
     var d = s ? new Date(s) : null;
     if (!d || isNaN(d.getTime())) return esc(s);
@@ -267,8 +276,6 @@
 
   function renderInspections() {
     var src = (window.DATA_CONFIG || {}).reportSource || {};
-    $("inspMore").href = src.linkUrl || "#";
-    if (!src.linkUrl) $("inspMore").style.display = "none";
 
     if (!src.enabled || !src.url || !src.anonKey) {
       drawFallback("자동 연동이 꺼져 있습니다.");
@@ -292,7 +299,7 @@
         var rows = data.map(function (r) {
           var st = statusOf(r);
           var who = (r.assignee && String(r.assignee).trim())
-            ? (src.showAssignee === false ? "지정됨" : r.assignee) : "";
+            ? (src.showAssignee === false ? "지정됨" : maskName(r.assignee)) : "";
           return {
             date: fmtDateTime(r.occurred_at),
             place: r.location,
