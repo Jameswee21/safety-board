@@ -421,6 +421,11 @@
     } else if (cur === "links") {
       $("secBody").innerHTML =
         '<div class="ed-sub">바로가기 버튼</div>' +
+        '<p class="ed-hint">주소 칸에 넣을 수 있는 값 —<br>' +
+          '· 이 사이트의 자료실 : <b>resources.html</b><br>' +
+          '· 자료실의 특정 분류만 열기 : <b>resources.html?cat=위험성평가+서식</b> ' +
+          '(분류 이름의 띄어쓰기는 + 로 씁니다)<br>' +
+          '· 바깥 사이트 : <b>https://</b> 로 시작하는 주소 전체</p>' +
         listHtml(SHORTCUT_FIELDS, d.shortcuts, "shortcuts", "바로가기 추가") +
         '<div class="ed-sub">비상연락망</div>' +
         listHtml(CONTACT_FIELDS, d.contacts, "contacts", "연락처 추가");

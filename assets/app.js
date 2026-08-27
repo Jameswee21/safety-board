@@ -23,10 +23,10 @@
   function safeUrl(u) {
     var s = String(u == null ? "" : u).trim();
     if (!s || s === "#") return "";
-    if (/^https?:\/\//i.test(s)) return s;
-    if (/^(mailto:|tel:)/i.test(s)) return s;
-    if (/^[\w./-]+$/.test(s) && !/^\/\//.test(s)) return s;   // img/foo.jpg, page.html 등
-    return "";
+    if (/^(https?:\/\/|mailto:|tel:)/i.test(s)) return s;  // 허용하는 주소
+    if (/^[a-z][a-z0-9+.\-]*:/i.test(s)) return "";         // javascript: 등 나머지 스킴은 차단
+    if (/^\/\//.test(s)) return "";                        // //다른사이트 형태 차단
+    return s;                                               // 사이트 안쪽 경로 (물음표 뒤 조건 포함)
   }
 
   function toDate(s) {

@@ -23,10 +23,11 @@
 
   function safeUrl(u) {
     var s = String(u == null ? "" : u).trim();
-    if (!s) return "";
-    if (/^https?:\/\//i.test(s)) return s;
-    if (/^[\w./-]+$/.test(s) && !/^\/\//.test(s)) return s;
-    return "";
+    if (!s || s === "#") return "";
+    if (/^(https?:\/\/|mailto:|tel:)/i.test(s)) return s;  // 허용하는 주소
+    if (/^[a-z][a-z0-9+.\-]*:/i.test(s)) return "";        // javascript: 등 나머지 스킴은 차단
+    if (/^\/\//.test(s)) return "";                        // //다른사이트 형태 차단
+    return s;                                              // 사이트 안쪽 경로
   }
 
   function fmtDate(s) {
@@ -66,8 +67,16 @@
 
   /* ---------- 상태 ---------- */
   var all = [];
-  var curCat = "전체";
   var keyword = "";
+
+  /* 주소 뒤에 ?cat=위험성평가+서식 처럼 붙이면 그 분류만 펼친 채로 열립니다.
+     (게시판 '바로가기'의 위험성평가 서식 버튼이 이 방식을 씁니다) */
+  var curCat = "전체";
+  var m = location.search.match(/[?&]cat=([^&]*)/);
+  if (m) {
+    try { curCat = decodeURIComponent(m[1].replace(/\+/g, " ")); }
+    catch (e) { curCat = "전체"; }
+  }
 
   function visible() {
     var kw = keyword.trim().toLowerCase();
@@ -151,6 +160,10 @@
           r.category = r.category || "기타";
           return r;
         });
+        /* 주소로 지정한 분류에 자료가 하나도 없으면 전체를 보여 줍니다. */
+        if (curCat !== "전체" && !all.some(function (r) { return r.category === curCat; })) {
+          curCat = "전체";
+        }
         draw();
       })
       .catch(function (err) {
