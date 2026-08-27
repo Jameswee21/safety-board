@@ -256,7 +256,34 @@
     }).join("");
   }
 
+  /* ---------- 오류 안내 ---------- */
+  function showError(msg) {
+    var box = document.createElement("div");
+    box.style.cssText = "margin:16px 20px;padding:14px 18px;border:2px solid #e03131;border-radius:10px;" +
+                        "background:#fff;color:#e03131;font-weight:700;font-size:14px;line-height:1.6";
+    box.textContent = "⚠ " + msg;
+    document.body.insertBefore(box, document.body.firstChild);
+  }
+
   /* ---------- 실행 ---------- */
+  /* 데이터 파일에 문법 오류가 있으면 그 파일만 통째로 읽히지 않습니다.
+     화면이 조용히 비어 버리지 않도록, 어떤 파일이 문제인지 먼저 알려 줍니다. */
+  var REQUIRED = [
+    { key: "DATA_CONFIG",      file: "data/config.js" },
+    { key: "DATA_NOTICES",     file: "data/notices.js" },
+    { key: "DATA_ACCIDENTS",   file: "data/accidents.js" },
+    { key: "DATA_INSPECTIONS", file: "data/inspections.js" },
+    { key: "DATA_EDUCATION",   file: "data/education.js" },
+    { key: "DATA_LINKS",       file: "data/links.js" }
+  ];
+  var missing = [];
+  REQUIRED.forEach(function (r) { if (!window[r.key]) missing.push(r.file); });
+  if (missing.length) {
+    showError(missing.join(" , ") + " 파일에 문법 오류가 있어 해당 내용이 표시되지 않습니다. " +
+      "대부분 줄 끝의 쉼표( , )가 빠졌거나 따옴표( \" )의 짝이 맞지 않아 생깁니다. " +
+      "목록의 맨 마지막 줄에만 쉼표를 붙이지 않고, 나머지 줄에는 모두 붙여야 합니다.");
+  }
+
   try {
     renderConfig();
     renderAlert();
@@ -267,9 +294,6 @@
     renderLinks();
   } catch (err) {
     console.error(err);
-    var box = document.createElement("div");
-    box.style.cssText = "margin:20px;padding:16px;border:2px solid #e03131;border-radius:10px;background:#fff;color:#e03131;font-weight:700";
-    box.textContent = "데이터 파일에 오류가 있습니다. data/ 폴더에서 마지막으로 수정한 파일의 쉼표( , )와 따옴표( \" )를 확인해 주세요. (" + err.message + ")";
-    document.body.insertBefore(box, document.body.firstChild);
+    showError("데이터 파일에 오류가 있습니다. data/ 폴더에서 마지막으로 수정한 파일의 쉼표( , )와 따옴표( \" )를 확인해 주세요. (" + err.message + ")");
   }
 })();
