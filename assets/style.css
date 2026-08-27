@@ -1,0 +1,189 @@
+/* ============================================================
+   안전보건현황판 - 화면 디자인
+   색상만 바꾸고 싶으면 아래 :root 의 값만 수정하세요.
+   ============================================================ */
+:root{
+  --navy:#0f2f5e;
+  --navy-2:#173f78;
+  --bg:#eef2f7;
+  --card:#ffffff;
+  --line:#d7dfea;
+  --text:#1a2433;
+  --muted:#667085;
+  --blue:#2f6fd0;
+  --yellow:#f2c500;
+  --orange:#f28c00;
+  --red:#e03131;
+  --green:#128a5b;
+  --led-bg:#141414;
+  --led:#ffb400;
+  --radius:14px;
+  --shadow:0 1px 3px rgba(16,32,64,.08), 0 6px 18px rgba(16,32,64,.06);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:"Pretendard","Malgun Gothic","맑은 고딕",system-ui,-apple-system,sans-serif;
+  line-height:1.5; -webkit-text-size-adjust:100%;
+  word-break:keep-all; overflow-wrap:break-word;
+}
+
+/* ---------- 슬로건 배너 ---------- */
+.banner{background:var(--navy); border-bottom:5px solid var(--navy-2)}
+.banner-inner{max-width:1440px; margin:0 auto; padding:18px 20px 16px; text-align:center}
+.slogan{
+  margin:0; color:#fff; font-weight:800; letter-spacing:-.5px;
+  font-size:clamp(20px,3.2vw,40px);
+  text-shadow:0 2px 0 rgba(0,0,0,.25);
+}
+.banner-meta{
+  margin-top:8px; display:flex; gap:14px; justify-content:center; flex-wrap:wrap;
+  color:#c8d8f2; font-size:14px;
+}
+.banner-meta .org{font-weight:700; color:#fff}
+
+/* ---------- 레이아웃 ---------- */
+.wrap{max-width:1440px; margin:0 auto; padding:20px}
+.grid-top{display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:16px}
+.grid-2{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px}
+.block{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px 18px; margin-top:16px}
+.grid-2 .block{margin-top:0}
+.panel{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:14px; display:flex; flex-direction:column}
+
+.panel-title{
+  margin:0 0 12px; text-align:center; font-size:17px; font-weight:800; color:#fff;
+  background:#3a3f47; border-radius:8px; padding:8px 10px;
+}
+.block-title{
+  margin:0 0 14px; font-size:18px; font-weight:800; color:var(--navy);
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  padding-bottom:10px; border-bottom:2px solid var(--navy);
+}
+.block-title small{font-weight:600; color:var(--muted); font-size:13px}
+
+/* ---------- 무사고 현황판 ---------- */
+.board{
+  background:#111; border-radius:10px; padding:18px 14px; color:#fff; text-align:center;
+  flex:1; display:flex; flex-direction:column; justify-content:center; gap:10px;
+}
+.board-line{margin:0; font-size:clamp(15px,1.4vw,20px); font-weight:700}
+.led{
+  display:inline-block; background:var(--led-bg); color:var(--led);
+  font-family:"Consolas","DS-Digital",monospace; font-weight:700;
+  padding:2px 8px; border-radius:5px; letter-spacing:3px;
+  border:1px solid #333; text-shadow:0 0 10px rgba(255,180,0,.65);
+  font-size:clamp(20px,2.4vw,30px); vertical-align:middle;
+}
+.led-big{font-size:clamp(30px,4.4vw,54px); padding:4px 12px; letter-spacing:5px}
+.board-safe{margin:6px 0 0; font-size:clamp(20px,2.6vw,32px); font-weight:800}
+.board-safe strong{color:#ffe600; font-size:1.25em}
+.board-note{margin:10px 0 0; font-size:12px; color:#9aa4b2; text-align:center}
+.panel > .board-note{color:var(--muted)}
+
+/* ---------- 경보단계 게이지 ---------- */
+.gauge-box{position:relative; text-align:center}
+.gauge{width:100%; max-width:340px; height:auto}
+.gauge-now{margin-top:2px}
+.gauge-now-label{display:block; font-size:12px; color:var(--muted)}
+.gauge-now-value{display:block; font-size:30px; font-weight:900; line-height:1.1}
+.gauge-now-count{font-size:13px; color:var(--muted)}
+
+.alert-table{width:100%; border-collapse:collapse; margin-top:12px; font-size:13px; table-layout:fixed}
+.alert-table th{color:#fff; padding:6px 2px; font-weight:800; border:1px solid #fff}
+.alert-table td{border:1px solid var(--line); padding:8px 3px; text-align:center; font-weight:600; font-size:12px; line-height:1.35}
+.alert-table td.on{background:#fff7d6; box-shadow:inset 0 0 0 3px #f0b100}
+
+/* ---------- 재해사례 ---------- */
+.case-list{display:flex; flex-direction:column; gap:10px; overflow-y:auto; max-height:430px; padding-right:4px}
+.case{border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#fafbfd}
+.case-head{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px}
+.case-kind{font-size:11px; font-weight:800; color:#fff; padding:2px 7px; border-radius:20px}
+.k-재해{background:var(--red)} .k-아차{background:var(--orange)} .k-타사{background:#6b7280}
+.case-type{font-weight:800; font-size:15px}
+.case-date{margin-left:auto; font-size:12px; color:var(--muted)}
+.case-place{font-size:12px; color:var(--muted); margin:0 0 4px}
+.case-photo{width:100%; height:120px; object-fit:cover; border-radius:8px; margin-bottom:6px; background:#e9edf3}
+.case p{margin:3px 0; font-size:13px}
+.case .lbl{font-weight:800; color:var(--navy)}
+
+/* ---------- 공지 ---------- */
+.notice-list,.edu-list,.contact-list{list-style:none; margin:0; padding:0}
+.notice{padding:12px 0; border-bottom:1px dashed var(--line)}
+.notice:last-child{border-bottom:0}
+.notice-head{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.tag{font-size:11px; font-weight:800; padding:2px 8px; border-radius:20px; background:var(--navy); color:#fff}
+.tag-교육{background:var(--blue)} .tag-점검{background:var(--orange)}
+.tag-법령{background:#6b7280} .tag-행사{background:var(--green)}
+.pin{font-size:11px; font-weight:800; color:var(--red)}
+.notice-date{margin-left:auto; font-size:12px; color:var(--muted)}
+.notice-title{font-weight:800; font-size:15px; margin:6px 0 2px}
+.notice-body{font-size:13px; color:#3c4657; margin:0; white-space:pre-line}
+.notice a{color:var(--blue); font-size:12px; font-weight:700}
+
+/* ---------- 교육일정 ---------- */
+.edu{display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px dashed var(--line)}
+.edu:last-child{border-bottom:0}
+.edu.past{opacity:.45}
+.edu-date{flex:0 0 62px; text-align:center; background:var(--navy); color:#fff; border-radius:8px; padding:6px 0}
+.edu.past .edu-date{background:#98a2b3}
+.edu-date b{display:block; font-size:19px; line-height:1}
+.edu-date small{font-size:11px}
+.edu-title{font-weight:700; font-size:14px}
+.edu-meta{font-size:12px; color:var(--muted)}
+.dday{margin-left:6px; font-size:11px; font-weight:800; color:var(--red)}
+
+/* ---------- 순회점검 표 ---------- */
+.chips{display:flex; gap:6px; flex-wrap:wrap; margin-left:auto}
+.chip{font-size:12px; font-weight:800; padding:3px 10px; border-radius:20px; background:#eef1f5; color:var(--muted)}
+.chip.done{background:#e6f6ee; color:var(--green)}
+.chip.ing{background:#fff4e0; color:#b26a00}
+.chip.none{background:#fdeaea; color:var(--red)}
+.table-scroll{max-height:360px; overflow:auto; border:1px solid var(--line); border-radius:10px}
+.insp-table{width:100%; border-collapse:collapse; font-size:13px; min-width:640px}
+.insp-table th{position:sticky; top:0; background:var(--navy); color:#fff; padding:10px 8px; font-weight:700; z-index:1}
+.insp-table td{padding:9px 8px; border-bottom:1px solid var(--line)}
+.insp-table tr:nth-child(even) td{background:#fafbfd}
+.st{font-size:12px; font-weight:800; padding:3px 9px; border-radius:20px; white-space:nowrap}
+.st-조치완료{background:#e6f6ee; color:var(--green)}
+.st-진행중{background:#fff4e0; color:#b26a00}
+.st-미조치{background:#fdeaea; color:var(--red)}
+
+/* ---------- 바로가기 / 연락망 ---------- */
+.shortcut-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px}
+.shortcut{display:flex; gap:10px; align-items:center; padding:12px; border:1px solid var(--line); border-radius:12px; background:#fafbfd; text-decoration:none; color:inherit; transition:.15s}
+.shortcut:hover{background:#eaf1fb; border-color:var(--blue); transform:translateY(-1px)}
+.shortcut .ic{font-size:22px}
+.shortcut b{display:block; font-size:14px}
+.shortcut small{color:var(--muted); font-size:12px}
+.contact{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px dashed var(--line)}
+.contact:last-child{border-bottom:0}
+.contact-role{flex:0 0 120px; font-weight:800; font-size:13px; color:var(--navy)}
+.contact-name{font-size:14px}
+.contact-tel{margin-left:auto; font-weight:800; font-size:15px}
+
+/* ---------- 푸터 ---------- */
+.foot{margin-top:22px; padding:18px 20px 30px; text-align:center; color:var(--muted); font-size:13px; border-top:1px solid var(--line)}
+.foot p{margin:2px 0}
+.foot-sub{font-size:12px}
+
+/* ---------- 반응형 ---------- */
+@media (max-width:1100px){
+  .grid-top{grid-template-columns:1fr 1fr}
+  .grid-top .panel:last-child{grid-column:1 / -1}
+}
+@media (max-width:760px){
+  .wrap{padding:12px}
+  .grid-top,.grid-2{grid-template-columns:1fr}
+  .grid-top .panel:last-child{grid-column:auto}
+  .case-list{max-height:none}
+  .contact-role{flex:0 0 92px}
+}
+
+/* ---------- 인쇄(A3 게시용) ---------- */
+@media print{
+  body{background:#fff}
+  .block,.panel{box-shadow:none; break-inside:avoid}
+  .table-scroll,.case-list{max-height:none; overflow:visible}
+}
