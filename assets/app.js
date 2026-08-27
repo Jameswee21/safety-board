@@ -167,24 +167,7 @@
     }).join("");
   }
 
-  /* ---------- 4. 핵심지표 ---------- */
-  function renderMetrics() {
-    var m = window.DATA_METRICS || {};
-    $("metricPeriod").textContent = m.periodLabel || "";
-    var TREND = { up: ["t-up", "▲ 개선"], down: ["t-down", "▼ 주의"], flat: ["t-flat", "— 유지"] };
-    $("metricGrid").innerHTML = (m.items || []).map(function (it) {
-      var t = TREND[it.trend] || TREND.flat;
-      return '<div class="metric">' +
-        '<div class="metric-label"><span>' + esc(it.label) + "</span>" +
-          '<span class="trend ' + t[0] + '">' + t[1] + "</span></div>" +
-        '<div class="metric-value">' + esc(it.value) + "<span>" + esc(it.unit || "") + "</span></div>" +
-        (it.target ? '<div class="metric-target">' + esc(it.target) + "</div>" : "") +
-        (it.note ? '<div class="metric-note">' + esc(it.note) + "</div>" : "") +
-        "</div>";
-    }).join("");
-  }
-
-  /* ---------- 5. 공지 ---------- */
+  /* ---------- 4. 공지 ---------- */
   function renderNotices() {
     var list = (window.DATA_NOTICES || []).slice().sort(function (x, y) {
       if (!!x.pin !== !!y.pin) return x.pin ? -1 : 1;
@@ -204,7 +187,7 @@
     }).join("");
   }
 
-  /* ---------- 6. 교육일정 ---------- */
+  /* ---------- 5. 교육일정 ---------- */
   function renderEducation() {
     var now = new Date();
     var list = (window.DATA_EDUCATION || []).slice().sort(function (x, y) {
@@ -229,7 +212,7 @@
     }).join("");
   }
 
-  /* ---------- 7. 순회점검 조치현황 ---------- */
+  /* ---------- 6. 순회점검 조치현황 ---------- */
   function renderInspections() {
     var list = (window.DATA_INSPECTIONS || []).slice().sort(function (x, y) {
       return String(y.date).localeCompare(String(x.date));
@@ -255,7 +238,7 @@
     }).join("");
   }
 
-  /* ---------- 8. 바로가기 · 비상연락망 ---------- */
+  /* ---------- 7. 바로가기 · 비상연락망 ---------- */
   function renderLinks() {
     var L = window.DATA_LINKS || {};
     $("shortcutGrid").innerHTML = (L.shortcuts || []).map(function (s) {
@@ -278,7 +261,6 @@
     renderConfig();
     renderAlert();
     renderCases();
-    renderMetrics();
     renderNotices();
     renderEducation();
     renderInspections();

@@ -4,7 +4,7 @@
 서버 없이 HTML/CSS/JS 파일만으로 동작하므로 **GitHub Pages 무료 호스팅**에 그대로 올려서 운영할 수 있습니다.
 
 > 기존 현장 게시판(무사고 일수판 · 경보단계 게이지 · 재해사례 액자)의 구성을 그대로 옮기고,
-> 온라인에서만 가능한 항목(핵심지표 · 공지 · 교육일정 · 순회점검 조치현황 · 바로가기)을 더했습니다.
+> 온라인에서만 가능한 항목(공지 · 교육일정 · 순회점검 조치현황 · 바로가기)을 더했습니다.
 
 ---
 
@@ -16,7 +16,6 @@
 | 산업재해 현황판 | **무사고 연속일수** (시작일만 넣으면 매일 자동 증가) | `data/config.js` |
 | 안전보건 경보단계 | 관심 / 주의 / 경계 / 심각 게이지 (사고 건수로 자동 판정) | `data/config.js` |
 | 재해사례 · 아차사고 | 발생일 · 유형 · 원인 · 재발방지대책 (사진 첨부 가능) | `data/accidents.js` |
-| 핵심 안전보건지표 | 재해자 수 · 아차사고 · 위험성평가 실시율 등 | `data/metrics.js` |
 | 공지 · 이달의 활동 | 공지사항 목록 (고정 기능 있음) | `data/notices.js` |
 | 교육 · 훈련 일정 | 다가오는 일정이 자동으로 위로, 지난 일정은 흐리게 | `data/education.js` |
 | 순회점검 조치현황 | 조치완료 / 진행중 / 미조치 건수 자동 집계 | `data/inspections.js` |
@@ -38,7 +37,6 @@
 │   └─ app.js          ← 화면 동작 (건드리지 않아도 됩니다)
 ├─ data/               ★ 평소 수정하는 곳은 이 폴더뿐입니다
 │   ├─ config.js       기관명 · 슬로건 · 무사고 시작일 · 경보단계 기준
-│   ├─ metrics.js      핵심 안전보건지표
 │   ├─ notices.js      공지 · 이달의 활동
 │   ├─ accidents.js    재해 · 아차사고 사례
 │   ├─ inspections.js  순회점검 조치현황
@@ -111,7 +109,6 @@ https://계정이름.github.io/safety-board/
 | **사고 발생 → 무사고 일수 초기화** | `data/config.js` 의 `startDate` 를 사고 다음 날짜로 변경 |
 | **경보단계 올리기/내리기** | `data/config.js` 의 `currentCount` (올해 사고 건수) 숫자만 변경 |
 | **경보단계 기준 자체를 바꾸기** | `data/config.js` 의 `levels` 안 `min` / `max` / `desc` 수정 |
-| **지표 항목 추가** | `data/metrics.js` 에서 `{ ... }` 한 줄을 복사해 붙여넣고 내용 수정 |
 | **점검 지적사항 조치 완료 처리** | `data/inspections.js` 에서 해당 줄의 `status` 를 `"조치완료"` 로, `doneDate` 에 날짜 입력 |
 | **재해사례 사진 넣기** | `img/accidents/` 폴더에 사진 업로드 → `data/accidents.js` 의 `photo` 에 `"img/accidents/파일이름.jpg"` 입력 |
 | **기관명·슬로건 변경** | `data/config.js` 의 `orgName` / `slogan` |
