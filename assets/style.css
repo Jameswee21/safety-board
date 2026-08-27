@@ -165,6 +165,49 @@ body{
 .contact-name{font-size:14px}
 .contact-tel{margin-left:auto; font-weight:800; font-size:15px}
 
+/* ---------- 자료실 ---------- */
+.res-count{margin-left:auto; font-size:13px; font-weight:700; color:var(--muted)}
+.res-filter{display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap; margin-bottom:16px}
+.res-cats{display:flex; gap:7px; flex-wrap:wrap; flex:1}
+.res-cat{
+  padding:7px 14px; border:1px solid var(--line); background:#fff; border-radius:20px;
+  font-weight:700; font-size:13px; cursor:pointer; font-family:inherit; color:var(--text);
+}
+.res-cat.on{background:var(--navy); color:#fff; border-color:var(--navy)}
+.res-cat span{opacity:.6; font-size:12px; margin-left:2px}
+.res-search{
+  width:240px; padding:9px 12px; border:1px solid var(--line); border-radius:20px;
+  font-family:inherit; font-size:14px; background:#fff; color:var(--text);
+}
+.res-search:focus{outline:2px solid var(--blue); outline-offset:1px}
+
+.res-list{display:flex; flex-direction:column; gap:10px}
+.res-item{
+  display:flex; gap:14px; align-items:center; padding:14px 16px;
+  border:1px solid var(--line); border-radius:12px; background:#fafbfd;
+}
+.res-ic{font-size:28px; flex:0 0 34px; text-align:center}
+.res-main{flex:1; min-width:0}
+.res-title{margin:0; font-size:16px; font-weight:800; color:var(--navy)}
+.res-desc{margin:4px 0 0; font-size:13px; color:#3c4657}
+.res-body{margin:6px 0 0; font-size:13px; color:#3c4657; white-space:pre-line}
+.res-meta{margin:6px 0 0; font-size:12px; color:var(--muted)}
+.res-act{flex:0 0 auto}
+.res-btn{
+  display:inline-block; padding:9px 16px; border-radius:9px; background:var(--navy);
+  color:#fff; font-weight:800; font-size:14px; text-decoration:none; white-space:nowrap;
+}
+.res-btn:hover{background:var(--navy-2)}
+.res-loading,.res-empty{padding:34px 20px; text-align:center; color:var(--muted); font-size:14px;
+  border:1px dashed var(--line); border-radius:12px; margin:0}
+
+@media (max-width:640px){
+  .res-search{width:100%}
+  .res-item{flex-wrap:wrap}
+  .res-act{width:100%}
+  .res-btn{display:block; text-align:center}
+}
+
 /* ---------- 푸터 ---------- */
 .foot{margin-top:22px; padding:18px 20px 30px; text-align:center; color:var(--muted); font-size:13px; border-top:1px solid var(--line)}
 .foot p{margin:2px 0}

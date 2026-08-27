@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>안전보건 자료실</title>
+<meta name="description" content="위험성평가 서식 · 안전보건 교육자료 · 안전수칙 게시물 모음">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦺</text></svg>">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="banner">
+  <div class="banner-inner">
+    <p class="slogan">안전보건 자료실</p>
+    <div class="banner-meta">
+      <span class="org" id="orgName">—</span>
+      <span>서식 · 교육자료 · 안전수칙을 한곳에서 내려받으세요</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="block" style="margin-top:0">
+    <h2 class="block-title">자료 찾기
+      <span class="res-count" id="resCount"></span>
+    </h2>
+
+    <div class="res-filter">
+      <div class="res-cats" id="resCats"></div>
+      <input class="res-search" id="resSearch" type="search" placeholder="제목·내용으로 검색" autocomplete="off">
+    </div>
+
+    <div class="res-list" id="resList">
+      <p class="res-loading">자료를 불러오는 중입니다…</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><a href="index.html">← 안전보건현황판으로 돌아가기</a></p>
+  <p class="foot-sub"><a href="edit.html">자료 등록·수정</a> · 자료 요청이나 오류 문의는 안전보건팀으로 연락 바랍니다.</p>
+</footer>
+
+<script src="data/config.js"></script>
+<script src="assets/resources.js"></script>
+</body>
+</html>

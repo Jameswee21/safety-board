@@ -110,8 +110,187 @@
       list: true, fields: ACCIDENT_FIELDS, blank: { kind: "재해", date: "", type: "", place: "", photo: "", summary: "", cause: "", action: "" } },
     { id: "education", name: "교육 · 일정",     hint: "지난 일정은 게시판에서 자동으로 흐리게 처리됩니다. 지우지 않아도 됩니다.",
       list: true, fields: EDU_FIELDS, blank: { date: "", title: "", target: "", place: "", hours: "" } },
-    { id: "links",     name: "바로가기 · 연락망", hint: "적어 놓은 순서대로 게시판에 표시됩니다. ↑ ↓ 로 순서를 바꿀 수 있습니다." }
+    { id: "links",     name: "바로가기 · 연락망", hint: "적어 놓은 순서대로 게시판에 표시됩니다. ↑ ↓ 로 순서를 바꿀 수 있습니다." },
+    { id: "resources", name: "자료실",           hint: "위험성평가 서식 · 교육자료 등을 올리는 곳입니다. 자료실은 항목마다 따로 저장됩니다.",
+      standalone: true }
   ];
+
+  /* 자료실에서 쓰는 분류 (필요하면 직접 입력할 수도 있습니다) */
+  var RES_CATS = ["위험성평가 서식", "안전보건 교육자료", "안전수칙 게시물", "법령 · 지침", "각종 서식", "기타"];
+  var RES_BUCKET = "board-files";
+
+  /* ---------- 자료실 ---------- */
+  var resources = [];
+
+  function fmtSize(n) {
+    n = Number(n);
+    if (!n || n <= 0) return "";
+    if (n < 1024 * 1024) return Math.round(n / 1024) + " KB";
+    return (n / 1024 / 1024).toFixed(1) + " MB";
+  }
+
+  function loadResources() {
+    return fetch(BASE + "/rest/v1/board_resources?select=*&order=sort_order.asc,updated_at.desc", {
+      headers: { apikey: KEY, Authorization: "Bearer " + KEY }
+    }).then(function (res) {
+      if (res.status === 404) return null;          // 아직 설치 전
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    });
+  }
+
+  function uploadFile(file) {
+    var ext  = (String(file.name).match(/\.[A-Za-z0-9]+$/) || [""])[0].toLowerCase();
+    var path = Date.now() + "_" + Math.random().toString(36).slice(2, 8) + ext;
+    return fetch(BASE + "/storage/v1/object/" + RES_BUCKET + "/" + encodeURIComponent(path), {
+      method: "POST",
+      headers: {
+        apikey: KEY,
+        Authorization: "Bearer " + KEY,
+        "Content-Type": file.type || "application/octet-stream"
+      },
+      body: file
+    }).then(function (res) {
+      return res.text().then(function (t) {
+        if (!res.ok) {
+          var j = null; try { j = JSON.parse(t); } catch (e) {}
+          var m = (j && (j.message || j.error)) || t || ("HTTP " + res.status);
+          if (/bucket not found/i.test(m)) {
+            m = "파일 보관함(board-files)이 없습니다. Supabase의 Storage에서 board-files 버킷을 Public 으로 만들어 주세요.";
+          }
+          throw new Error(m);
+        }
+        return {
+          file_url:  BASE + "/storage/v1/object/public/" + RES_BUCKET + "/" + path,
+          file_name: file.name,
+          file_size: file.size
+        };
+      });
+    });
+  }
+
+  function resFormHtml(r, isNew) {
+    var k = r.kind || "file";
+    return '<div class="ed-row"><label>분류</label><div>' +
+        '<select data-k="category">' + RES_CATS.map(function (c) {
+          return "<option" + (c === (r.category || "기타") ? " selected" : "") + ">" + esc(c) + "</option>";
+        }).join("") +
+        (RES_CATS.indexOf(r.category) < 0 && r.category
+          ? '<option selected>' + esc(r.category) + "</option>" : "") +
+        "</select></div></div>" +
+      '<div class="ed-row"><label>종류</label><div><select data-k="kind">' +
+        '<option value="file"' + (k === "file" ? " selected" : "") + ">파일 (내려받기)</option>" +
+        '<option value="link"' + (k === "link" ? " selected" : "") + ">링크 (다른 사이트로 이동)</option>" +
+        '<option value="post"' + (k === "post" ? " selected" : "") + ">글 (본문만 표시)</option>" +
+      "</select></div></div>" +
+      '<div class="ed-row"><label>제목</label><div><input type="text" data-k="title" value="' +
+        esc(r.title || "") + '" placeholder="예) 부서용 위험성평가표 (2026년판)"></div></div>' +
+      '<div class="ed-row"><label>설명</label><div><input type="text" data-k="description" value="' +
+        esc(r.description || "") + '" placeholder="예) 작성 예시 포함 · 분기마다 갱신"></div></div>' +
+      '<div class="ed-row"><label>파일</label><div>' +
+        '<input type="file" data-k="file">' +
+        (r.file_url
+          ? '<p class="ed-hint">현재 파일 : <a href="' + esc(r.file_url) + '" target="_blank" rel="noopener">' +
+            esc(r.file_name || "파일") + "</a> " + esc(fmtSize(r.file_size)) +
+            " — 새 파일을 고르면 교체됩니다.</p>"
+          : '<p class="ed-hint">종류가 \'파일\'일 때만 사용합니다. 한 개당 20MB 이하를 권장합니다.</p>') +
+      "</div></div>" +
+      '<div class="ed-row"><label>링크 주소</label><div><input type="text" data-k="link_url" value="' +
+        esc(r.link_url || "") + '" placeholder="종류가 \'링크\'일 때만 입력 (https://)"></div></div>' +
+      '<div class="ed-row"><label>본문</label><div><textarea data-k="body" placeholder="종류가 \'글\'일 때만 입력">' +
+        esc(r.body || "") + "</textarea></div></div>" +
+      '<div class="ed-row"><label>정렬 순서</label><div><input type="number" data-k="sort_order" value="' +
+        esc(r.sort_order == null ? 0 : r.sort_order) + '"><p class="ed-hint">숫자가 작을수록 위에 표시됩니다.</p></div></div>' +
+      '<div class="ed-btns">' +
+        '<button type="button" class="ed-btn" data-res="' + (isNew ? "add" : "save") + '">' +
+          (isNew ? "＋ 등록하기" : "저장") + "</button>" +
+        (isNew ? "" : '<button type="button" class="ed-btn danger" data-res="del">삭제</button>') +
+      "</div>";
+  }
+
+  function drawResources() {
+    if (resources === null) {
+      $("secBody").innerHTML = '<div class="ed-empty">자료실 기능이 아직 설치되지 않았습니다.<br>' +
+        "Supabase의 SQL Editor에서 <b>supabase-resources-setup.sql</b> 을 한 번 실행해 주세요.</div>";
+      return;
+    }
+    $("secBody").innerHTML =
+      '<div class="ed-sub">새 자료 등록</div>' +
+      '<div class="ed-item" data-new="1">' + resFormHtml({}, true) + "</div>" +
+      '<div class="ed-sub">등록된 자료 ' + resources.length + "건</div>" +
+      (resources.length
+        ? resources.map(function (r, i) {
+            return '<div class="ed-item" data-id="' + esc(r.id) + '">' +
+              '<div class="ed-item-head">' +
+                '<span class="ed-item-no">' + (i + 1) + "</span>" +
+                '<span class="ed-item-name">' + esc(r.title) + "</span>" +
+              "</div>" + resFormHtml(r, false) + "</div>";
+          }).join("")
+        : '<div class="ed-empty">아직 등록된 자료가 없습니다.</div>');
+  }
+
+  function readResForm(el) {
+    function v(k) {
+      var n = el.querySelector('[data-k="' + k + '"]');
+      return n ? n.value.trim() : "";
+    }
+    return {
+      category:    v("category"),
+      kind:        v("kind"),
+      title:       v("title"),
+      description: v("description"),
+      link_url:    v("link_url"),
+      body:        v("body"),
+      sort_order:  v("sort_order") || "0"
+    };
+  }
+
+  function submitResource(el, id) {
+    var row = readResForm(el);
+    if (!row.title) { msg($("editMsg"), "제목을 입력해 주세요.", "err"); return; }
+
+    var fileInput = el.querySelector('[data-k="file"]');
+    var file = fileInput && fileInput.files && fileInput.files[0];
+    var existing = id ? resources.filter(function (r) { return r.id === id; })[0] : null;
+
+    if (file && file.size > 20 * 1024 * 1024 &&
+        !confirm("파일이 20MB가 넘습니다(" + fmtSize(file.size) + "). 그래도 올릴까요?")) return;
+
+    msg($("editMsg"), file ? "파일을 올리는 중입니다…" : "저장하는 중입니다…", "");
+
+    var step = file ? uploadFile(file) : Promise.resolve(existing ? {
+      file_url: existing.file_url, file_name: existing.file_name, file_size: existing.file_size
+    } : {});
+
+    step.then(function (f) {
+      row.file_url  = f.file_url  || "";
+      row.file_name = f.file_name || "";
+      row.file_size = f.file_size == null ? "" : String(f.file_size);
+      return rpc("board_resource_save", { p_id: id || null, p_row: row, p_pw: pw, p_by: who });
+    })
+      .then(function () { return loadResources(); })
+      .then(function (rows) {
+        resources = rows;
+        drawResources();
+        msg($("editMsg"), id ? "저장했습니다." : "자료를 등록했습니다.", "ok");
+      })
+      .catch(function (err) {
+        msg($("editMsg"), "저장하지 못했습니다 : " + err.message, "err");
+      });
+  }
+
+  function deleteResource(id, title) {
+    if (!confirm("'" + title + "' 자료를 삭제할까요?")) return;
+    msg($("editMsg"), "삭제하는 중입니다…", "");
+    rpc("board_resource_delete", { p_id: id, p_pw: pw })
+      .then(function () { return loadResources(); })
+      .then(function (rows) {
+        resources = rows;
+        drawResources();
+        msg($("editMsg"), "삭제했습니다.", "ok");
+      })
+      .catch(function (err) { msg($("editMsg"), "삭제하지 못했습니다 : " + err.message, "err"); });
+  }
 
   /* ---------- 상태 ---------- */
   var pw = "", who = "";
@@ -121,6 +300,7 @@
   var cur   = "config";
 
   function defaults(section) {
+    if (section === "resources") return null;   // 자료실은 서버에서만 관리합니다
     if (section === "config") {
       return {
         orgName:    CFG.orgName || "",
@@ -213,12 +393,19 @@
     $("secTitle").firstChild.nodeValue = sec.name + " ";
     $("secHint").textContent = sec.hint;
 
-    var m = meta[cur];
-    $("savedInfo").textContent = m
-      ? "마지막 저장 " + String(m.updated_at || "").slice(0, 10) + (m.updated_by ? " · " + m.updated_by : "")
-      : "아직 저장된 적이 없습니다 (파일 기본값 표시 중)";
+    /* 자료실은 항목마다 따로 저장하므로 아래 공용 저장 버튼을 쓰지 않습니다. */
+    var isRes = (cur === "resources");
+    $("saveBtn").classList.toggle("hidden", isRes);
+    $("reloadBtn").textContent = isRes ? "새로고침" : "되돌리기";
 
-    if (cur === "config") {
+    var m = meta[cur];
+    $("savedInfo").textContent = isRes ? ""
+      : (m ? "마지막 저장 " + String(m.updated_at || "").slice(0, 10) + (m.updated_by ? " · " + m.updated_by : "")
+           : "아직 저장된 적이 없습니다 (파일 기본값 표시 중)");
+
+    if (isRes) {
+      drawResources();
+    } else if (cur === "config") {
       $("secBody").innerHTML =
         rowHtml({ k: "orgName",    t: "text", label: "기관명",   ph: "예) 홍성의료원" }, d.orgName) +
         rowHtml({ k: "boardTitle", t: "text", label: "게시판 이름" },                    d.boardTitle) +
@@ -286,9 +473,13 @@
   }
 
   /* 화면의 현재 입력값을 메모리에 반영 (탭 이동·항목 추가 전에 호출) */
-  function sync() { data[cur] = collect(); }
+  function sync() {
+    if (cur === "resources") return;   // 자료실은 항목마다 바로 저장됩니다
+    data[cur] = collect();
+  }
 
   function markDirty() {
+    if (cur === "resources") return;   // 자료실은 항목마다 바로 저장되므로 표시하지 않습니다
     if (!dirty[cur]) { dirty[cur] = true; drawTabs(); }
   }
 
@@ -325,7 +516,10 @@
 
   /* ---------- 불러오기 ---------- */
   function fetchInto(then) {
-    loadAll().then(function (rows) {
+    Promise.all([loadAll(), loadResources().catch(function () { return null; })])
+      .then(function (both) {
+      var rows = both[0];
+      resources = both[1];
       SECTIONS.forEach(function (s) { data[s.id] = defaults(s.id); });
       (rows || []).forEach(function (row) {
         if (!row || !row.payload) return;
@@ -407,6 +601,20 @@
   $("secBody").addEventListener("change", markDirty);
 
   $("secBody").addEventListener("click", function (e) {
+    /* --- 자료실 : 항목마다 바로 등록·저장·삭제 --- */
+    var resBtn = e.target.closest("[data-res]");
+    if (resBtn) {
+      var card = resBtn.closest(".ed-item");
+      var act = resBtn.getAttribute("data-res");
+      if (act === "add") { submitResource(card, null); }
+      else if (act === "save") { submitResource(card, card.getAttribute("data-id")); }
+      else if (act === "del") {
+        var t = card.querySelector('[data-k="title"]');
+        deleteResource(card.getAttribute("data-id"), t ? t.value : "");
+      }
+      return;
+    }
+
     var addBtn = e.target.closest("[data-add]");
     if (addBtn) {
       var key = addBtn.getAttribute("data-add");

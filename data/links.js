@@ -8,8 +8,8 @@
 window.DATA_LINKS = {
   shortcuts: [
     { icon: "📝", name: "안전 건의 · 시설 보수 신고", desc: "휴대폰으로 사진 찍어 바로 신고", url: "https://jameswee21.github.io/facility-safety-report/" },
-    { icon: "📋", name: "위험성평가 서식 내려받기",   desc: "부서용 평가표 · 작성 예시",     url: "#" },
-    { icon: "📚", name: "안전보건 자료실",            desc: "교육자료 · 안전수칙 게시물",     url: "#" },
+    { icon: "📋", name: "위험성평가 서식 내려받기",   desc: "부서용 평가표 · 작성 예시",     url: "resources.html" },
+    { icon: "📚", name: "안전보건 자료실",            desc: "교육자료 · 안전수칙 게시물",     url: "resources.html" },
     { icon: "🏛️", name: "안전보건공단 KOSHA",         desc: "법령 · 재해예방 자료",          url: "https://www.kosha.or.kr" },
     { icon: "⚖️", name: "국가법령정보센터",           desc: "산업안전보건법 원문 확인",       url: "https://www.law.go.kr" },
     { icon: "🚨", name: "고용노동부 중대재해 사이렌", desc: "최근 중대재해 속보",            url: "https://www.moel.go.kr" }
