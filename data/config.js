@@ -43,5 +43,21 @@ window.DATA_CONFIG = {
 
   /* 화면 자동 새로고침 (로비 모니터 상시 표출용) ------------
      - 0 으로 두면 새로고침하지 않습니다. 단위는 '분'. */
-  autoReloadMinutes: 30
+  autoReloadMinutes: 30,
+
+  /* 조치현황 자동 연동 --------------------------------------
+     '시설 보수 신고' 시스템에서 최근 신고를 자동으로 불러옵니다.
+       enabled      : false 로 두면 아래 data/inspections.js 내용을 그대로 씁니다.
+       limit        : 화면에 보여줄 최근 신고 건수
+       showAssignee : 담당자 이름을 화면에 표시할지 여부 (false 면 '지정됨'으로만 표시)
+       linkUrl      : 표 오른쪽 '전체 보기' 버튼이 열 주소
+     ※ url·anonKey 는 신고 시스템(facility-safety-report)의 config.js 값과 같아야 합니다. */
+  reportSource: {
+    enabled: true,
+    url: "https://ndhicnagwfsulgdehbqg.supabase.co",
+    anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5kaGljbmFnd2ZzdWxnZGVoYnFnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ4Mzc2MTgsImV4cCI6MjEwMDQxMzYxOH0.ZZ-FnIKHNzsERJp06e62cF2sej480bqJJdm7PM5P-Ow",
+    limit: 8,
+    showAssignee: true,
+    linkUrl: "https://jameswee21.github.io/facility-safety-report/admin.html"
+  }
 };

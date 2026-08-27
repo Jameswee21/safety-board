@@ -212,30 +212,103 @@
     }).join("");
   }
 
-  /* ---------- 6. 순회점검 조치현황 ---------- */
-  function renderInspections() {
-    var list = (window.DATA_INSPECTIONS || []).slice().sort(function (x, y) {
-      return String(y.date).localeCompare(String(x.date));
-    });
-    var n = { "조치완료": 0, "진행중": 0, "미조치": 0 };
-    list.forEach(function (r) { if (n[r.status] !== undefined) n[r.status]++; });
+  /* ---------- 6. 순회점검 조치현황 ----------
+     '시설 보수 신고' 시스템(facility-safety-report)의 신고 내역을 그대로 불러옵니다.
+     불러오기에 실패하면 data/inspections.js 의 예비 자료를 대신 보여 줍니다. */
+
+  /* 신고 시스템과 동일한 상태 판정 : 완료 → 담당자 지정됨 → 미지정 */
+  function statusOf(r) {
+    if (r.status === "조치완료") return "조치완료";
+    return (r.assignee && String(r.assignee).trim()) ? "진행중" : "접수";
+  }
+
+  function fmtDateTime(s) {
+    var d = s ? new Date(s) : null;
+    if (!d || isNaN(d.getTime())) return esc(s);
+    return d.getFullYear() + "." + pad(d.getMonth() + 1, 2) + "." + pad(d.getDate(), 2) +
+           " " + pad(d.getHours(), 2) + ":" + pad(d.getMinutes(), 2);
+  }
+
+  function drawInspections(rows, note) {
+    var n = { "조치완료": 0, "진행중": 0, "접수": 0, "미조치": 0 };
+    rows.forEach(function (r) { if (n[r.status] !== undefined) n[r.status]++; });
 
     $("inspSummary").innerHTML =
-      '<span class="chip">전체 ' + list.length + "건</span>" +
+      '<span class="chip">최근 ' + rows.length + "건</span>" +
       '<span class="chip done">조치완료 ' + n["조치완료"] + "건</span>" +
       '<span class="chip ing">진행중 ' + n["진행중"] + "건</span>" +
-      '<span class="chip none">미조치 ' + n["미조치"] + "건</span>";
+      '<span class="chip none">미조치 ' + (n["접수"] + n["미조치"]) + "건</span>";
 
-    $("inspBody").innerHTML = list.map(function (r) {
+    $("inspBody").innerHTML = rows.map(function (r) {
       return "<tr>" +
-        "<td>" + fmtDate(r.date) + "</td>" +
+        "<td>" + esc(r.date) + "</td>" +
         "<td>" + esc(r.place) + "</td>" +
         "<td>" + esc(r.item) + "</td>" +
-        "<td>" + esc(r.dept) + "</td>" +
+        "<td>" + esc(r.dept || "-") + "</td>" +
         "<td>" + (r.doneDate ? fmtDate(r.doneDate) : "-") + "</td>" +
         '<td><span class="st st-' + esc(r.status) + '">' + esc(r.status) + "</span></td>" +
         "</tr>";
     }).join("");
+
+    $("inspNote").innerHTML = note;
+  }
+
+  /* 예비 자료 (data/inspections.js) */
+  function drawFallback(reason) {
+    var rows = (window.DATA_INSPECTIONS || []).slice()
+      .sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); })
+      .map(function (r) {
+        return { date: fmtDate(r.date), place: r.place, item: r.item,
+                 dept: r.dept, doneDate: r.doneDate, status: r.status };
+      });
+    drawInspections(rows, '<b class="warn">' + esc(reason) +
+      "</b> 아래는 최근 자동 갱신 이전에 저장해 둔 예비 자료입니다.");
+  }
+
+  function renderInspections() {
+    var src = (window.DATA_CONFIG || {}).reportSource || {};
+    $("inspMore").href = src.linkUrl || "#";
+    if (!src.linkUrl) $("inspMore").style.display = "none";
+
+    if (!src.enabled || !src.url || !src.anonKey) {
+      drawFallback("자동 연동이 꺼져 있습니다.");
+      return;
+    }
+
+    /* 개인정보(연락처)는 아예 가져오지 않습니다. */
+    var cols = "occurred_at,location,description,assignee,status,completed_at,created_at";
+    var url = String(src.url).replace(/\/+$/, "") + "/rest/v1/reports" +
+              "?select=" + cols +
+              "&order=created_at.desc" +
+              "&limit=" + (Number(src.limit) > 0 ? Number(src.limit) : 8);
+
+    fetch(url, { headers: { apikey: src.anonKey, Authorization: "Bearer " + src.anonKey } })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (!Array.isArray(data)) throw new Error("형식 오류");
+        var rows = data.map(function (r) {
+          var st = statusOf(r);
+          var who = (r.assignee && String(r.assignee).trim())
+            ? (src.showAssignee === false ? "지정됨" : r.assignee) : "";
+          return {
+            date: fmtDateTime(r.occurred_at),
+            place: r.location,
+            item: r.description,
+            dept: who,
+            doneDate: r.completed_at,
+            status: st
+          };
+        });
+        drawInspections(rows, "시설 보수 신고 시스템의 최근 신고 " + rows.length +
+          "건입니다. (" + fmtDateTime(new Date().toISOString()) + " 기준 자동 연동)");
+      })
+      .catch(function (err) {
+        console.error(err);
+        drawFallback("신고 시스템에서 자료를 불러오지 못했습니다.");
+      });
   }
 
   /* ---------- 7. 바로가기 · 비상연락망 ---------- */

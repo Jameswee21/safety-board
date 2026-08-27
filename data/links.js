@@ -7,7 +7,7 @@
 
 window.DATA_LINKS = {
   shortcuts: [
-    { icon: "📝", name: "안전 건의 · 시설 보수 신고", desc: "휴대폰으로 사진 찍어 바로 신고", url: "#" },
+    { icon: "📝", name: "안전 건의 · 시설 보수 신고", desc: "휴대폰으로 사진 찍어 바로 신고", url: "https://jameswee21.github.io/facility-safety-report/" },
     { icon: "📋", name: "위험성평가 서식 내려받기",   desc: "부서용 평가표 · 작성 예시",     url: "#" },
     { icon: "📚", name: "안전보건 자료실",            desc: "교육자료 · 안전수칙 게시물",     url: "#" },
     { icon: "🏛️", name: "안전보건공단 KOSHA",         desc: "법령 · 재해예방 자료",          url: "https://www.kosha.or.kr" },
@@ -21,8 +21,6 @@ window.DATA_LINKS = {
     { role: "시설관련 총괄",  name: "시설팀장",       tel: "내선 6340" },
     { role: "보건관리자",      name: "산업보건담당", tel: "내선 6339" },
     { role: "안전관리자",      name: "산업안전담당", tel: "내선 6047" },
-    { role: "중대재해전담",      name: "중대재해담당", tel: "내선 6398" },
-    { role: "전기 관련",  name: "전기실",       tel: "내선 6263" },
-    { role: "기계 관련",  name: "기계실",       tel: "내선 6262" }
+    { role: "중대재해전담",      name: "중대재해담당", tel: "내선 6398" }
   ]
 };
