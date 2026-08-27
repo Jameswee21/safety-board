@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>안전보건현황판</title>
+<meta name="description" content="사업장 안전보건 현황 게시판 - 무사고 일수, 경보단계, 재해사례, 순회점검 조치현황">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦺</text></svg>">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- ===== 슬로건 배너 ===== -->
+<header class="banner">
+  <div class="banner-inner">
+    <p class="slogan" id="slogan">안전보건의 시작은 당신의 관심입니다</p>
+    <div class="banner-meta">
+      <span class="org" id="orgName">—</span>
+      <span class="today" id="today">—</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===== 1행 : 무사고 / 경보단계 / 재해사례 ===== -->
+  <section class="grid-top">
+
+    <!-- 무사고 현황판 -->
+    <article class="panel">
+      <h2 class="panel-title">산업재해 현황판</h2>
+      <div class="board">
+        <p class="board-line"><span id="orgNameBoard">우리 사업장</span>은</p>
+        <p class="board-line"><span class="led led-y" id="startY">0000</span>년
+           <span class="led led-m" id="startM">00</span>월
+           <span class="led led-d" id="startD">00</span>일부터</p>
+        <p class="board-line">현재까지 <span class="led led-big" id="days">0000</span> 일째</p>
+        <p class="board-safe"><strong>무사고</strong> 입니다.</p>
+        <p class="board-note" id="noAccidentNote"></p>
+      </div>
+    </article>
+
+    <!-- 경보단계 -->
+    <article class="panel">
+      <h2 class="panel-title"><span id="alertYear">0000</span>년 안전보건 경보단계</h2>
+      <div class="gauge-box">
+        <svg class="gauge" viewBox="0 0 320 180" role="img" aria-labelledby="gaugeDesc">
+          <title id="gaugeDesc">현재 안전보건 경보단계</title>
+          <g id="gaugeArcs"></g>
+          <g id="gaugeLabels"></g>
+          <g id="gaugeNeedle">
+            <line x1="160" y1="165" x2="160" y2="88" stroke="#111" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="160" cy="165" r="12" fill="#fff" stroke="#111" stroke-width="4"/>
+          </g>
+        </svg>
+        <div class="gauge-now">
+          <span class="gauge-now-label">현재 단계</span>
+          <strong class="gauge-now-value" id="alertNow">—</strong>
+          <span class="gauge-now-count" id="alertCount">—</span>
+        </div>
+      </div>
+      <table class="alert-table">
+        <thead><tr id="alertHead"></tr></thead>
+        <tbody><tr id="alertBody"></tr></tbody>
+      </table>
+      <p class="board-note" id="alertNote"></p>
+    </article>
+
+    <!-- 재해사례 -->
+    <article class="panel">
+      <h2 class="panel-title">재해사례 · 아차사고</h2>
+      <div class="case-list" id="caseList"></div>
+    </article>
+
+  </section>
+
+  <!-- ===== 2행 : 핵심지표 ===== -->
+  <section class="block">
+    <h2 class="block-title">핵심 안전보건지표 <small id="metricPeriod"></small></h2>
+    <div class="metric-grid" id="metricGrid"></div>
+  </section>
+
+  <!-- ===== 3행 : 공지 / 교육일정 ===== -->
+  <section class="grid-2">
+    <div class="block">
+      <h2 class="block-title">공지 · 이달의 안전보건 활동</h2>
+      <ul class="notice-list" id="noticeList"></ul>
+    </div>
+    <div class="block">
+      <h2 class="block-title">안전보건 교육 · 훈련 일정</h2>
+      <ul class="edu-list" id="eduList"></ul>
+    </div>
+  </section>
+
+  <!-- ===== 4행 : 순회점검 조치현황 ===== -->
+  <section class="block">
+    <h2 class="block-title">안전순회점검 조치현황
+      <span class="chips" id="inspSummary"></span>
+    </h2>
+    <div class="table-scroll">
+      <table class="insp-table">
+        <thead>
+          <tr><th>점검일</th><th>장소</th><th>점검사항</th><th>담당부서</th><th>조치일</th><th>상태</th></tr>
+        </thead>
+        <tbody id="inspBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== 5행 : 바로가기 / 비상연락망 ===== -->
+  <section class="grid-2">
+    <div class="block">
+      <h2 class="block-title">바로가기</h2>
+      <div class="shortcut-grid" id="shortcutGrid"></div>
+    </div>
+    <div class="block">
+      <h2 class="block-title">비상연락망</h2>
+      <ul class="contact-list" id="contactList"></ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p id="footUpdated">—</p>
+  <p class="foot-sub"><a href="edit.html">내용 추가 도우미</a> · 본 게시판은 사내 안전보건 정보 공유용으로 운영됩니다. 내용 수정 문의는 안전보건팀으로 연락 바랍니다.</p>
+</footer>
+
+<!-- 데이터 파일 (이 파일들만 수정하면 화면이 바뀝니다) -->
+<script src="data/config.js"></script>
+<script src="data/metrics.js"></script>
+<script src="data/notices.js"></script>
+<script src="data/accidents.js"></script>
+<script src="data/inspections.js"></script>
+<script src="data/education.js"></script>
+<script src="data/links.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
