@@ -3,223 +3,96 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>내용 추가 도우미</title>
+<title>안전보건현황판 내용 편집</title>
+<meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦺</text></svg>">
 <link rel="stylesheet" href="assets/style.css">
-<style>
-  .ed-wrap{max-width:900px; margin:0 auto; padding:20px}
-  .ed-tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px}
-  .ed-tab{padding:9px 16px; border:1px solid var(--line); background:#fff; border-radius:20px; font-weight:700; font-size:14px; cursor:pointer}
-  .ed-tab.on{background:var(--navy); color:#fff; border-color:var(--navy)}
-  .ed-form{display:grid; gap:12px}
-  .ed-row{display:grid; grid-template-columns:150px 1fr; gap:10px; align-items:start}
-  .ed-row label{font-weight:700; font-size:14px; padding-top:8px; color:var(--navy)}
-  .ed-row input,.ed-row select,.ed-row textarea{
-    width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px;
-    font-family:inherit; font-size:14px;
-  }
-  .ed-row textarea{min-height:74px; resize:vertical}
-  .ed-hint{font-size:12px; color:var(--muted); margin-top:4px}
-  .ed-btns{display:flex; gap:10px; flex-wrap:wrap; margin-top:4px}
-  .ed-btn{padding:11px 20px; border:0; border-radius:9px; font-weight:800; font-size:15px; cursor:pointer; background:var(--navy); color:#fff}
-  .ed-btn.sub{background:#eef1f5; color:var(--navy)}
-  .ed-out{width:100%; min-height:170px; margin-top:12px; padding:12px; border:1px solid var(--line);
-          border-radius:10px; font-family:Consolas,monospace; font-size:13px; background:#fbfcfe; white-space:pre}
-  .ed-steps{background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-bottom:16px}
-  .ed-steps li{margin:5px 0; font-size:14px}
-  .ed-file{font-family:Consolas,monospace; background:#eef1f5; padding:1px 6px; border-radius:5px; font-weight:700}
-  @media (max-width:640px){ .ed-row{grid-template-columns:1fr} .ed-row label{padding-top:0} }
-</style>
+<link rel="stylesheet" href="assets/edit.css">
 </head>
 <body>
 
 <header class="banner">
   <div class="banner-inner">
-    <p class="slogan">내용 추가 도우미</p>
-    <div class="banner-meta"><span class="org">안전보건현황판</span><span>양식을 채우면 붙여넣을 코드가 만들어집니다</span></div>
+    <p class="slogan">내용 편집</p>
+    <div class="banner-meta">
+      <span class="org">안전보건현황판</span>
+      <span id="whoLabel">비밀번호를 입력하면 편집할 수 있습니다</span>
+    </div>
   </div>
 </header>
 
-<div class="ed-wrap">
+<!-- ===== 로그인 ===== -->
+<section class="ed-wrap" id="loginView">
+  <div class="block login-box">
+    <h2 class="block-title">편집 비밀번호</h2>
+    <p class="ed-hint">안전보건팀에서 안내받은 비밀번호를 입력해 주세요. GitHub 계정은 필요하지 않습니다.</p>
+    <div class="ed-row">
+      <label for="pw">비밀번호</label>
+      <div><input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호"></div>
+    </div>
+    <div class="ed-row">
+      <label for="who">작성자 (선택)</label>
+      <div>
+        <input id="who" type="text" placeholder="예) 안전보건팀 홍길동">
+        <p class="ed-hint">누가 마지막으로 고쳤는지 화면 아래에 표시됩니다.</p>
+      </div>
+    </div>
+    <div class="ed-btns">
+      <button class="ed-btn" id="loginBtn">들어가기</button>
+    </div>
+    <p class="ed-msg" id="loginMsg"></p>
+  </div>
+</section>
 
-  <ol class="ed-steps">
-    <li>아래에서 <b>추가할 항목의 종류</b>를 고릅니다.</li>
-    <li>빈칸을 채우고 <b>[코드 만들기]</b>를 누릅니다.</li>
-    <li><b>[복사]</b>를 누른 뒤, GitHub에서 아래 안내된 파일을 열어 <b>연필(✏️) 아이콘</b>을 누르고,
-        <span class="ed-file">[</span> 바로 다음 줄에 붙여넣고 <b>Commit changes</b>를 누릅니다.</li>
-    <li>1~2분 뒤 게시판 주소를 새로고침하면 반영됩니다.</li>
-  </ol>
-
+<!-- ===== 편집 ===== -->
+<section class="ed-wrap hidden" id="editView">
   <div class="ed-tabs" id="tabs"></div>
 
-  <div class="block" style="margin-top:0">
-    <h2 class="block-title" id="formTitle">—<small id="formFile"></small></h2>
-    <div class="ed-form" id="form"></div>
-    <div class="ed-btns">
-      <button class="ed-btn" id="make">코드 만들기</button>
-      <button class="ed-btn sub" id="copy">복사</button>
-      <button class="ed-btn sub" id="reset">비우기</button>
-    </div>
-    <textarea class="ed-out" id="out" readonly placeholder="여기에 붙여넣을 코드가 만들어집니다."></textarea>
-    <p class="ed-hint" id="where"></p>
-  </div>
+  <div class="block">
+    <h2 class="block-title" id="secTitle">—
+      <span class="ed-saved" id="savedInfo"></span>
+    </h2>
+    <p class="ed-hint" id="secHint"></p>
 
-  <p style="text-align:center; margin-top:18px"><a href="index.html">← 현황판으로 돌아가기</a></p>
+    <div id="secBody"></div>
+
+    <div class="ed-btns ed-sticky">
+      <button class="ed-btn" id="saveBtn">저장하기</button>
+      <button class="ed-btn sub" id="reloadBtn">되돌리기</button>
+      <a class="ed-btn sub" href="index.html" target="_blank" rel="noopener">게시판 미리보기</a>
+      <button class="ed-btn sub right" id="pwBtn">비밀번호 변경</button>
+      <button class="ed-btn sub" id="logoutBtn">나가기</button>
+    </div>
+    <p class="ed-msg" id="editMsg"></p>
+  </div>
+</section>
+
+<!-- ===== 비밀번호 변경 ===== -->
+<div class="ed-modal hidden" id="pwModal">
+  <div class="ed-modal-box">
+    <h3>비밀번호 변경</h3>
+    <div class="ed-row"><label for="pwOld">현재 비밀번호</label><div><input id="pwOld" type="password"></div></div>
+    <div class="ed-row"><label for="pwNew">새 비밀번호</label><div><input id="pwNew" type="password" placeholder="6자 이상"></div></div>
+    <div class="ed-row"><label for="pwNew2">새 비밀번호 확인</label><div><input id="pwNew2" type="password"></div></div>
+    <p class="ed-hint">바꾼 비밀번호는 팀원들에게 직접 알려 주셔야 합니다.</p>
+    <div class="ed-btns">
+      <button class="ed-btn" id="pwSaveBtn">변경</button>
+      <button class="ed-btn sub" id="pwCancelBtn">취소</button>
+    </div>
+    <p class="ed-msg" id="pwMsg"></p>
+  </div>
 </div>
 
-<script>
-(function () {
-  "use strict";
-  var today = new Date().toISOString().slice(0, 10);
+<footer class="foot">
+  <p class="foot-sub"><a href="index.html">← 게시판으로 돌아가기</a></p>
+</footer>
 
-  var FORMS = {
-    notice: {
-      name: "공지 · 활동", file: "data/notices.js",
-      fields: [
-        { k: "date",  t: "date",   label: "날짜",   def: today },
-        { k: "tag",   t: "select", label: "분류",   opts: ["공지", "교육", "점검", "행사", "법령"] },
-        { k: "title", t: "text",   label: "제목",   ph: "예) 혹서기 온열질환 예방 특별 관리기간 운영" },
-        { k: "body",  t: "area",   label: "내용",   ph: "여러 줄로 적어도 됩니다." },
-        { k: "link",  t: "text",   label: "링크(선택)", ph: "https://" },
-        { k: "pin",   t: "select", label: "맨 위 고정", opts: ["아니오", "예"] }
-      ],
-      build: function (v) {
-        return "  { date: \"" + v.date + "\", tag: \"" + v.tag + "\", pin: " + (v.pin === "예") + ",\n" +
-               "    title: \"" + v.title + "\",\n" +
-               "    body: \"" + v.body.replace(/\n/g, "\\n") + "\",\n" +
-               "    link: \"" + v.link + "\" },\n";
-      }
-    },
-
-    inspection: {
-      name: "순회점검 조치현황", file: "data/inspections.js",
-      fields: [
-        { k: "date",     t: "date",   label: "점검일", def: today },
-        { k: "place",    t: "text",   label: "장소",   ph: "예) 본관 옥상 기계실" },
-        { k: "item",     t: "text",   label: "점검사항", ph: "예) 배관 보온재 탈락" },
-        { k: "dept",     t: "text",   label: "담당부서", ph: "예) 시설팀" },
-        { k: "status",   t: "select", label: "상태",   opts: ["진행중", "조치완료", "미조치"] },
-        { k: "doneDate", t: "date",   label: "조치일(완료 시)", def: "" }
-      ],
-      build: function (v) {
-        return "  { date: \"" + v.date + "\", place: \"" + v.place + "\", item: \"" + v.item +
-               "\", dept: \"" + v.dept + "\", status: \"" + v.status + "\", doneDate: \"" + v.doneDate + "\" },\n";
-      }
-    },
-
-    accident: {
-      name: "재해 · 아차사고 사례", file: "data/accidents.js",
-      fields: [
-        { k: "kind",    t: "select", label: "구분", opts: ["재해", "아차", "타사"] },
-        { k: "date",    t: "date",   label: "발생일", def: today },
-        { k: "type",    t: "text",   label: "재해유형", ph: "예) 넘어짐 · 떨어짐 · 부딪힘 · 감전" },
-        { k: "place",   t: "text",   label: "발생장소", ph: "예) 본관 3층 병동 복도" },
-        { k: "photo",   t: "text",   label: "사진 경로(선택)", ph: "img/accidents/파일이름.jpg" },
-        { k: "summary", t: "area",   label: "사고 개요" },
-        { k: "cause",   t: "area",   label: "원인" },
-        { k: "action",  t: "area",   label: "재발방지대책" }
-      ],
-      build: function (v) {
-        return "  {\n" +
-               "    kind: \"" + v.kind + "\",\n" +
-               "    date: \"" + v.date + "\",\n" +
-               "    type: \"" + v.type + "\",\n" +
-               "    place: \"" + v.place + "\",\n" +
-               "    photo: \"" + v.photo + "\",\n" +
-               "    summary: \"" + v.summary.replace(/\n/g, " ") + "\",\n" +
-               "    cause: \"" + v.cause.replace(/\n/g, " ") + "\",\n" +
-               "    action: \"" + v.action.replace(/\n/g, " ") + "\"\n" +
-               "  },\n";
-      }
-    },
-
-    education: {
-      name: "교육 · 훈련 일정", file: "data/education.js",
-      fields: [
-        { k: "date",   t: "date", label: "일자", def: today },
-        { k: "title",  t: "text", label: "교육명", ph: "예) 관리감독자 정기교육" },
-        { k: "target", t: "text", label: "대상",   ph: "예) 전 직원" },
-        { k: "place",  t: "text", label: "장소",   ph: "예) 본관 대강당" },
-        { k: "hours",  t: "text", label: "시간",   ph: "예) 2시간" }
-      ],
-      build: function (v) {
-        return "  { date: \"" + v.date + "\", title: \"" + v.title + "\", target: \"" + v.target +
-               "\", place: \"" + v.place + "\", hours: \"" + v.hours + "\" },\n";
-      }
-    }
-  };
-
-  var order = ["notice", "inspection", "accident", "education"];
-  var cur = "notice";
-
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-
-  function drawTabs() {
-    document.getElementById("tabs").innerHTML = order.map(function (k) {
-      return '<button class="ed-tab' + (k === cur ? " on" : "") + '" data-k="' + k + '">' + FORMS[k].name + "</button>";
-    }).join("");
-  }
-
-  function drawForm() {
-    var f = FORMS[cur];
-    document.getElementById("formTitle").firstChild.nodeValue = f.name + " 추가 ";
-    document.getElementById("formFile").textContent = "→ " + f.file + " 파일에 붙여넣기";
-    document.getElementById("where").textContent =
-      "붙여넣을 위치 : " + f.file + " 파일에서 대괄호 [ 바로 다음 줄 (가장 위)";
-    document.getElementById("form").innerHTML = f.fields.map(function (fd) {
-      var input;
-      if (fd.t === "select") {
-        input = '<select id="f_' + fd.k + '">' + fd.opts.map(function (o) {
-          return "<option>" + esc(o) + "</option>";
-        }).join("") + "</select>";
-      } else if (fd.t === "area") {
-        input = '<textarea id="f_' + fd.k + '" placeholder="' + esc(fd.ph || "") + '"></textarea>';
-      } else {
-        input = '<input id="f_' + fd.k + '" type="' + (fd.t === "date" ? "date" : "text") +
-                '" value="' + esc(fd.def || "") + '" placeholder="' + esc(fd.ph || "") + '">';
-      }
-      return '<div class="ed-row"><label for="f_' + fd.k + '">' + esc(fd.label) + "</label><div>" + input + "</div></div>";
-    }).join("");
-    document.getElementById("out").value = "";
-  }
-
-  function collect() {
-    var v = {};
-    FORMS[cur].fields.forEach(function (fd) {
-      var el = document.getElementById("f_" + fd.k);
-      /* 따옴표·역슬래시는 코드가 깨지므로 안전하게 바꿔 둡니다 */
-      v[fd.k] = (el ? el.value : "").replace(/\\/g, "").replace(/"/g, "'").trim();
-    });
-    return v;
-  }
-
-  document.getElementById("tabs").addEventListener("click", function (e) {
-    var b = e.target.closest(".ed-tab");
-    if (!b) return;
-    cur = b.getAttribute("data-k");
-    drawTabs(); drawForm();
-  });
-
-  document.getElementById("make").addEventListener("click", function () {
-    document.getElementById("out").value = FORMS[cur].build(collect());
-  });
-
-  document.getElementById("copy").addEventListener("click", function () {
-    var out = document.getElementById("out");
-    if (!out.value) { alert("먼저 [코드 만들기]를 눌러 주세요."); return; }
-    out.removeAttribute("readonly");
-    out.select(); out.setSelectionRange(0, 99999);
-    try { document.execCommand("copy"); alert("복사했습니다. GitHub 파일에 붙여넣으세요."); }
-    catch (e) { alert("복사에 실패했습니다. 직접 드래그해서 복사해 주세요."); }
-    out.setAttribute("readonly", "readonly");
-  });
-
-  document.getElementById("reset").addEventListener("click", drawForm);
-
-  drawTabs(); drawForm();
-})();
-</script>
+<!-- 기본값 (편집한 적이 없는 항목은 이 파일 내용이 처음 값으로 들어갑니다) -->
+<script src="data/config.js"></script>
+<script src="data/notices.js"></script>
+<script src="data/accidents.js"></script>
+<script src="data/education.js"></script>
+<script src="data/links.js"></script>
+<script src="assets/edit.js"></script>
 </body>
 </html>

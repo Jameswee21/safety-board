@@ -18,6 +18,17 @@
       .replace(/"/g, "&quot;");
   }
 
+  /* 링크 주소는 http/https 와 사이트 안쪽 경로만 허용합니다.
+     (편집 화면으로 누구나 내용을 넣을 수 있으므로 javascript: 같은 주소를 막습니다) */
+  function safeUrl(u) {
+    var s = String(u == null ? "" : u).trim();
+    if (!s || s === "#") return "";
+    if (/^https?:\/\//i.test(s)) return s;
+    if (/^(mailto:|tel:)/i.test(s)) return s;
+    if (/^[\w./-]+$/.test(s) && !/^\/\//.test(s)) return s;   // img/foo.jpg, page.html 등
+    return "";
+  }
+
   function toDate(s) {
     if (!s) return null;
     var p = String(s).split("-");
@@ -149,8 +160,9 @@
       return String(y.date).localeCompare(String(x.date));
     });
     $("caseList").innerHTML = sorted.map(function (c) {
-      var photo = c.photo
-        ? '<img class="case-photo" src="' + esc(c.photo) + '" alt="' + esc(c.type) + ' 사례 사진" loading="lazy">'
+      var src = safeUrl(c.photo);
+      var photo = src
+        ? '<img class="case-photo" src="' + esc(src) + '" alt="' + esc(c.type) + ' 사례 사진" loading="lazy">'
         : "";
       return '<div class="case">' +
         '<div class="case-head">' +
@@ -182,7 +194,7 @@
         "</div>" +
         '<p class="notice-title">' + esc(n.title) + "</p>" +
         '<p class="notice-body">' + esc(n.body) + "</p>" +
-        (n.link ? '<a href="' + esc(n.link) + '" target="_blank" rel="noopener">관련 자료 열기 →</a>' : "") +
+        (safeUrl(n.link) ? '<a href="' + esc(safeUrl(n.link)) + '" target="_blank" rel="noopener">관련 자료 열기 →</a>' : "") +
         "</li>";
     }).join("");
   }
@@ -322,8 +334,9 @@
   function renderLinks() {
     var L = window.DATA_LINKS || {};
     $("shortcutGrid").innerHTML = (L.shortcuts || []).map(function (s) {
-      var ext = /^https?:/i.test(s.url || "") ? ' target="_blank" rel="noopener"' : "";
-      return '<a class="shortcut" href="' + esc(s.url || "#") + '"' + ext + ">" +
+      var href = safeUrl(s.url);
+      var ext = /^https?:/i.test(href) ? ' target="_blank" rel="noopener"' : "";
+      return '<a class="shortcut" href="' + esc(href || "#") + '"' + ext + ">" +
         '<span class="ic">' + esc(s.icon || "🔗") + "</span>" +
         "<span><b>" + esc(s.name) + "</b><small>" + esc(s.desc || "") + "</small></span></a>";
     }).join("");
@@ -364,16 +377,60 @@
       "목록의 맨 마지막 줄에만 쉼표를 붙이지 않고, 나머지 줄에는 모두 붙여야 합니다.");
   }
 
-  try {
-    renderConfig();
-    renderAlert();
-    renderCases();
-    renderNotices();
-    renderEducation();
-    renderInspections();
-    renderLinks();
-  } catch (err) {
-    console.error(err);
-    showError("데이터 파일에 오류가 있습니다. data/ 폴더에서 마지막으로 수정한 파일의 쉼표( , )와 따옴표( \" )를 확인해 주세요. (" + err.message + ")");
+  function renderAll() {
+    try {
+      renderConfig();
+      renderAlert();
+      renderCases();
+      renderNotices();
+      renderEducation();
+      renderInspections();
+      renderLinks();
+    } catch (err) {
+      console.error(err);
+      showError("데이터 파일에 오류가 있습니다. data/ 폴더에서 마지막으로 수정한 파일의 쉼표( , )와 따옴표( \" )를 확인해 주세요. (" + err.message + ")");
+    }
+  }
+
+  /* 편집 화면(edit.html)에서 저장한 내용을 data/*.js 위에 덮어씁니다.
+     저장된 적이 없는 항목은 data/*.js 의 내용이 그대로 쓰입니다. */
+  function applyOverrides(rows) {
+    var C = window.DATA_CONFIG || {};
+    (rows || []).forEach(function (row) {
+      var p = row && row.payload;
+      if (!p) return;
+
+      if (row.section === "config") {
+        ["orgName", "boardTitle", "slogan", "updatedAt", "updatedBy"].forEach(function (k) {
+          if (p[k] != null && p[k] !== "") C[k] = p[k];
+        });
+        if (p.noAccident) {
+          C.noAccident = C.noAccident || {};
+          if (p.noAccident.startDate) C.noAccident.startDate = p.noAccident.startDate;
+          if (p.noAccident.note != null) C.noAccident.note = p.noAccident.note;
+        }
+        if (p.alert) {
+          C.alert = C.alert || {};
+          if (p.alert.year != null) C.alert.year = p.alert.year;
+          if (p.alert.currentCount != null) C.alert.currentCount = p.alert.currentCount;
+        }
+      } else if (row.section === "notices"   && Array.isArray(p)) { window.DATA_NOTICES = p; }
+      else if (row.section === "accidents"  && Array.isArray(p)) { window.DATA_ACCIDENTS = p; }
+      else if (row.section === "education"  && Array.isArray(p)) { window.DATA_EDUCATION = p; }
+      else if (row.section === "links"      && p.shortcuts)      { window.DATA_LINKS = p; }
+    });
+  }
+
+  var store = (window.DATA_CONFIG || {}).contentStore || {};
+  if (!store.enabled || !store.url || !store.anonKey) {
+    renderAll();
+  } else {
+    fetch(String(store.url).replace(/\/+$/, "") + "/rest/v1/board_content?select=section,payload", {
+      headers: { apikey: store.anonKey, Authorization: "Bearer " + store.anonKey }
+    })
+      .then(function (res) { return res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status)); })
+      .then(function (rows) { applyOverrides(rows); })
+      .catch(function (err) { console.warn("저장된 내용을 불러오지 못해 파일 내용으로 표시합니다.", err); })
+      .then(renderAll);
   }
 })();

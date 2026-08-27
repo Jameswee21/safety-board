@@ -45,6 +45,17 @@ window.DATA_CONFIG = {
      - 0 으로 두면 새로고침하지 않습니다. 단위는 '분'. */
   autoReloadMinutes: 30,
 
+  /* 비밀번호 편집 기능 --------------------------------------
+     팀원이 GitHub 계정 없이 edit.html 에서 비밀번호만으로 내용을 고칠 수 있게 합니다.
+     저장된 내용은 아래 data/*.js 파일보다 우선 적용됩니다.
+       enabled : false 로 두면 편집 기능을 끄고 data/*.js 파일 내용만 씁니다.
+     ※ 사용하려면 supabase-board-setup.sql 을 Supabase에서 한 번 실행해야 합니다. */
+  contentStore: {
+    enabled: true,
+    url: "https://ndhicnagwfsulgdehbqg.supabase.co",
+    anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5kaGljbmFnd2ZzdWxnZGVoYnFnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ4Mzc2MTgsImV4cCI6MjEwMDQxMzYxOH0.ZZ-FnIKHNzsERJp06e62cF2sej480bqJJdm7PM5P-Ow"
+  },
+
   /* 조치현황 자동 연동 --------------------------------------
      '시설 보수 신고' 시스템에서 최근 신고를 자동으로 불러옵니다.
        enabled      : false 로 두면 아래 data/inspections.js 내용을 그대로 씁니다.
