@@ -60,7 +60,7 @@ window.DATA_CONFIG = {
      '시설 보수 신고' 시스템에서 최근 신고를 자동으로 불러옵니다.
        enabled      : false 로 두면 아래 data/inspections.js 내용을 그대로 씁니다.
        limit        : 화면에 보여줄 최근 신고 건수
-       showAssignee : 담당자 이름 표시 여부
+       showAssignee : (2026-12-17 이후 사용 안 함 — 신고 시스템이 담당자 이름을 공개하지 않아 '지정됨'만 표시)
                       true  → 가운데를 가려서 표시 (예: 손영훈 → 손○훈)
                       false → 이름 없이 '지정됨' 으로만 표시
      ※ url·anonKey 는 신고 시스템(facility-safety-report)의 config.js 값과 같아야 합니다. */

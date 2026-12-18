@@ -228,21 +228,6 @@
      '시설 보수 신고' 시스템(facility-safety-report)의 신고 내역을 그대로 불러옵니다.
      불러오기에 실패하면 data/inspections.js 의 예비 자료를 대신 보여 줍니다. */
 
-  /* 신고 시스템과 동일한 상태 판정 : 완료 → 담당자 지정됨 → 미지정 */
-  function statusOf(r) {
-    if (r.status === "조치완료") return "조치완료";
-    return (r.assignee && String(r.assignee).trim()) ? "진행중" : "접수";
-  }
-
-  /* 담당자 이름 가운데를 ○ 로 가립니다.
-     홍길동 → 홍○동 / 김철 → 김○ / 남궁민수 → 남○○수 */
-  function maskName(name) {
-    var s = String(name || "").trim();
-    if (s.length < 2) return s;
-    if (s.length === 2) return s.charAt(0) + "○";
-    return s.charAt(0) + new Array(s.length - 1).join("○") + s.charAt(s.length - 1);
-  }
-
   function fmtDateTime(s) {
     var d = s ? new Date(s) : null;
     if (!d || isNaN(d.getTime())) return esc(s);
@@ -294,14 +279,19 @@
       return;
     }
 
-    /* 개인정보(연락처)는 아예 가져오지 않습니다. */
-    var cols = "occurred_at,location,description,assignee,status,completed_at,created_at";
-    var url = String(src.url).replace(/\/+$/, "") + "/rest/v1/reports" +
-              "?select=" + cols +
-              "&order=created_at.desc" +
-              "&limit=" + (Number(src.limit) > 0 ? Number(src.limit) : 8);
+    /* 2026-12-17 DB 접근권한 강화 이후 로그인하지 않은 화면은 reports 표를 직접 읽지 못합니다
+       (오류 없이 0건이 옵니다). 신고 시스템이 비로그인용으로 열어 둔 report_public_list() 를 씁니다.
+       이 함수는 상황설명·사진·담당자 이름을 내려주지 않으므로 유형과 '지정됨' 만 표시합니다.
+       발생일시 최근순으로 정렬되어 옵니다. */
+    var url = String(src.url).replace(/\/+$/, "") + "/rest/v1/rpc/report_public_list" +
+              "?limit=" + (Number(src.limit) > 0 ? Number(src.limit) : 8);
 
-    fetch(url, { headers: { apikey: src.anonKey, Authorization: "Bearer " + src.anonKey } })
+    fetch(url, {
+      method: "POST",
+      headers: { apikey: src.anonKey, Authorization: "Bearer " + src.anonKey,
+                 "Content-Type": "application/json" },
+      body: "{}"
+    })
       .then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
@@ -309,14 +299,12 @@
       .then(function (data) {
         if (!Array.isArray(data)) throw new Error("형식 오류");
         var rows = data.map(function (r) {
-          var st = statusOf(r);
-          var who = (r.assignee && String(r.assignee).trim())
-            ? (src.showAssignee === false ? "지정됨" : maskName(r.assignee)) : "";
+          var st = (r.status === "조치완료") ? "조치완료" : (r.has_assignee ? "진행중" : "접수");
           return {
             date: fmtDateTime(r.occurred_at),
             place: r.location,
-            item: r.description,
-            dept: who,
+            item: r.type,
+            dept: r.has_assignee ? "지정됨" : "",
             doneDate: r.completed_at,
             status: st
           };
